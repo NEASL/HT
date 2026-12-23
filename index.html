@@ -23,8 +23,12 @@ setTheme(mode);
 }
 </script>
 <meta name="apple-mobile-web-app-title" content="Routine">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <style>
+@font-face{font-family:"Instrument Sans";font-weight:400;font-display:swap;src:url(fonts/instrument-sans-400.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-weight:600;font-display:swap;src:url(fonts/instrument-sans-600.woff2) format("woff2")}
 /* Everything sits on squares. --s is the size of one square. The phone page is 16 squares wide. */
 :root{color-scheme:dark;--s:calc(min(100vw,480px)/16);
   --paper:light-dark(#fdfdfb,#0f1530);--grid:light-dark(#dfe8f4,#1b254d);--ink:light-dark(#1d2f7a,#dde5ff);--soft:light-dark(#56628f,#a3afd9);--red:light-dark(#c9302a,#ff7d72);--hatch:light-dark(#e0645d,#e0685f)}
@@ -104,6 +108,8 @@ summary b{display:block;font-size:17px;font-weight:600;color:var(--red)}
 .tot li{padding-top:var(--s)}.tot p{display:flex;justify-content:space-between}
 .tot b{font-weight:600}
 .warn{color:var(--red);padding-top:var(--s)}
+.backup{display:grid;grid-template-columns:repeat(2,calc(var(--s)*6 + 1px));column-gap:calc(var(--s) - 1px);margin-top:var(--s)}
+.backup button{height:calc(var(--s)*2 + 1px);text-align:center;font-size:15px;border:2px solid var(--ink);background:var(--paper)}
 </style>
 <section class="view" id="v-all" aria-label="All days" hidden>
   <h1 tabindex="-1" id="all-title">All days</h1>
@@ -112,6 +118,9 @@ summary b{display:block;font-size:17px;font-weight:600;color:var(--red)}
   <h2>Done so far</h2>
   <ul class="tot" id="tot"></ul>
   <p class="tip"><small id="saved">Your ticks are saved in this browser, on this device only.</small></p>
+  <div class="backup"><button id="backup-save">Save a backup</button><button id="backup-load">Load a backup</button></div>
+  <input type="file" id="backup-file" accept=".json,application/json" aria-label="Backup file" hidden>
+  <p class="tip"><small id="backup-msg" role="status"></small></p>
 </section>
 </main>
 
@@ -322,6 +331,42 @@ document.addEventListener('click',e=>{
   if(k){flip(k.dataset.d,k.dataset.k);mark()}
   else if(p){state.place[shown]=p.dataset.place;save();draw();$(p.id).focus({preventScroll:true})}
 });
+/* ---------- BACKUP: save the ticks as a file, and read them back ---------- */
+const countTicks=t=>Object.values(t).reduce((n,x)=>n+Object.keys(x).length,0);
+const say=t=>$('backup-msg').textContent=t;
+/* Returns clean ticks, or null when the file is not a good backup. */
+function readBackup(text){
+  const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x), isDay=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&!isNaN(ms(d))&&iso(ms(d))===d;
+  let f;try{f=JSON.parse(text)}catch(e){return null}
+  if(!isObj(f)||f.app!==KEY||!isObj(f.ticks)||!isObj(f.place))return null;
+  const ticks={}, place={};
+  for(const [d,t] of Object.entries(f.ticks)){
+    if(!isDay(d)||!isObj(t)||!Object.entries(t).every(([id,v])=>/^[a-z]+$/.test(id)&&v===1))return null;
+    ticks[d]={...t};
+  }
+  for(const [d,w] of Object.entries(f.place)){
+    if(!isDay(d)||(w!=='home'&&w!=='office'))return null;
+    place[d]=w;
+  }
+  return {ticks,place};
+}
+$('backup-save').addEventListener('click',()=>{
+  const a=document.createElement('a'), url=URL.createObjectURL(new Blob([JSON.stringify({app:KEY,saved:realToday(),...state},null,1)],{type:'application/json'}));
+  a.href=url;a.download=`routine-backup-${realToday()}.json`;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  say(`Backup made. Ticks in it: ${countTicks(state.ticks)}.`);
+});
+$('backup-load').addEventListener('click',()=>$('backup-file').click());
+$('backup-file').addEventListener('change',async e=>{
+  const file=e.target.files[0];if(!file)return;
+  const text=await file.text().catch(()=>'');e.target.value='';
+  const next=readBackup(text);
+  if(!next)return say('This file is not a good backup. Nothing changed.');
+  if(!confirm(`Replace your ticks with this backup?\n\nTicks now: ${countTicks(state.ticks)}\nTicks in the backup: ${countTicks(next.ticks)}`))return say('Nothing changed.');
+  state=next;save();draw();
+  say(`Backup loaded. Ticks: ${countTicks(state.ticks)}.`);
+});
+
 /* New day in the Netherlands: the countdown and the page move on by themselves, also when the page stays open. */
 function newDay(){
   const t=realToday();if(t===today)return;
@@ -333,6 +378,7 @@ setInterval(newDay,20000);
 for(const x of['visibilitychange','focus','pageshow'])(x==='visibilitychange'?document:window).addEventListener(x,newDay);
 addEventListener('storage',e=>{if(e.key===KEY){load();draw()}});
 load();save();route(false);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});   // opens without internet
 }
 </script>
 </body>
