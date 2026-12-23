@@ -1,4 +1,310 @@
-<div style="text-align:center; font-family:Georgia;
-font-size:40px; color:#b48ead;">
-  <i>Hallo Welt ♡</i>
-</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My daily routine</title>
+<meta name="claude:search" content="A daily routine planner and habit tracker for 28 December 2026 to 1 February 2027. It shows today's checklist with times, an automatic countdown of the days left, a week table for daily goals, and a list of all days with totals. It looks like squared school paper with blue ink and red ticks. Tasks and habits can be ticked, and ticks are kept in the browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fdfdfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1530" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Routine">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap">
+<style>
+/* Everything sits on squares. --s is the size of one square. The phone page is 16 squares wide. */
+:root{color-scheme:light dark;--s:calc(min(100vw,480px)/16);
+  --paper:light-dark(#fdfdfb,#0f1530);--grid:light-dark(#dfe8f4,#1b254d);--ink:light-dark(#1d2f7a,#dde5ff);--soft:light-dark(#56628f,#a3afd9);--red:light-dark(#c9302a,#ff7d72);--hatch:light-dark(#e0645d,#e0685f)}
+@supports (width:round(down,1px,1px)){:root{--s:round(down,calc(min(100vw,480px)/16),1px)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:var(--s) var(--s);background-position:calc(50% - var(--s)*8) env(safe-area-inset-top,0px);
+  font:400 16px/var(--s) "Instrument Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;padding:env(safe-area-inset-top,0px) 0 calc(80px + env(safe-area-inset-bottom,0px))}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
+button,summary{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{background:none;border:0;padding:0;text-align:start}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+small{font-size:15px;color:var(--soft)}
+h2{font-size:17px;line-height:var(--s);font-weight:600;color:var(--red);padding-top:var(--s)}
+main{display:flex;justify-content:center}
+.view{width:calc(var(--s)*16);padding:var(--s);flex:none}.view[hidden]{display:none}
+.tick{stroke:var(--red);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;overflow:visible;stroke-dasharray:30;stroke-dashoffset:30;transition:stroke-dashoffset .18s ease-out}
+[aria-pressed=true] .tick,.full .tick{stroke-dashoffset:0}
+.bar{height:calc(var(--s) + 1px);border:2px solid var(--ink);background:var(--paper)}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(115deg,var(--hatch) 0 2px,transparent 2px 5px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.count{display:flex;align-items:flex-end;gap:calc(var(--s)*.5);height:calc(var(--s)*3)}
+.count b{font-size:calc(var(--s)*3.1);line-height:calc(var(--s)*2.45);font-weight:600;letter-spacing:-.05em}
+.count .r{margin-left:auto;text-align:right;color:var(--soft)}
+.daynav{display:flex;align-items:center;padding-top:var(--s);height:calc(var(--s)*3)}
+.daynav h1{flex:1;font-size:calc(var(--s)*1.5);line-height:calc(var(--s)*2);font-weight:600;letter-spacing:-.03em;outline:0}
+.daynav a{width:calc(var(--s)*2);height:calc(var(--s)*2);display:grid;place-items:center}
+.daynav a[aria-disabled]{opacity:.25;pointer-events:none}
+.daynav svg{width:24px;stroke:currentColor;fill:none;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+.kind{display:flex;justify-content:space-between;color:var(--soft)}
+.place{display:grid;grid-template-columns:1fr 1fr;margin-top:var(--s);width:calc(100% + 1px)}
+.place button{height:calc(var(--s)*2 + 1px);text-align:center;border:2px solid var(--ink);background:var(--paper)}
+.place button+button{margin-left:-2px}
+.place [aria-pressed=true]{background:var(--ink);color:var(--paper);font-weight:600}
+.list>li{padding-top:var(--s)}
+.list button,.fix{display:grid;grid-template-columns:calc(var(--s)*2) minmax(0,1fr) auto;column-gap:0;width:100%}
+.list button{position:relative}.list button::after{content:"";position:absolute;inset:calc(var(--s)*-.5) 0}
+.box{position:relative;width:calc(var(--s) + 1px);height:calc(var(--s) + 1px);border:2px solid var(--ink);background:var(--paper)}
+.box svg{position:absolute;left:-10%;top:-45%;width:150%;height:150%}
+.t{font-weight:600;font-size:17px}.list small{display:block;padding-right:8px}
+.list [aria-pressed=true] .t{color:var(--soft)}
+.fix{color:var(--soft)}.fix>span:first-child{grid-column:2}
+.week{display:grid;grid-template-columns:repeat(7,calc(var(--s)*2));text-align:center;padding-top:var(--s)}
+.week b{font-weight:400;color:var(--soft)}.week b.on{font-weight:600;color:var(--ink)}
+.lab{grid-column:1/-1;text-align:left;font-weight:600}
+.cell{height:calc(var(--s)*2 + 1px);width:calc(var(--s)*2 + 1px);border:1px solid var(--soft);background:var(--paper);display:grid;place-items:center}
+.cell svg{width:75%}.cell.on{border:2px solid var(--ink);position:relative;z-index:1}
+.cell.none{opacity:.35}
+.tip{padding-top:var(--s);color:var(--soft)}
+</style>
+<section class="view" id="v-day" aria-label="Day">
+  <div class="count" id="count" aria-live="polite"></div>
+  <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+  <div id="day"></div>
+</section>
+
+<style>
+#v-all h1{font-size:calc(var(--s)*1.5);line-height:calc(var(--s)*2);font-weight:600;letter-spacing:-.03em;padding-top:var(--s);height:calc(var(--s)*3);outline:0}
+details{padding-top:var(--s)}
+summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) calc(var(--s)*2);position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg);justify-self:center;margin-top:calc(var(--s)*.35);transition:transform .16s}
+details[open] summary::after{transform:rotate(225deg)}
+summary b{display:block;font-size:17px;font-weight:600;color:var(--red)}
+.days a{display:grid;grid-template-columns:calc(var(--s)*3) minmax(0,1fr) calc(var(--s)*2);padding-top:var(--s);position:relative}
+.days a::after{content:"";position:absolute;inset:calc(var(--s)*.5) 0 calc(var(--s)*-.5)}
+.days .d{font-weight:600}.days .now .d{color:var(--red)}
+.days .n{text-align:right;color:var(--soft);font-size:15px}
+.days .tick{display:none;width:var(--s);margin-left:auto}.days .full .tick{display:block}.days .full .n span{display:none}
+.tot li{padding-top:var(--s)}.tot p{display:flex;justify-content:space-between}
+.tot b{font-weight:600}
+.warn{color:var(--red);padding-top:var(--s)}
+</style>
+<section class="view" id="v-all" aria-label="All days" hidden>
+  <h1 tabindex="-1" id="all-title">All days</h1>
+  <p><small>Tap a day to open it.</small></p>
+  <div id="weeks"></div>
+  <h2>Done so far</h2>
+  <ul class="tot" id="tot"></ul>
+  <p class="tip"><small id="saved">Your ticks are saved in this browser, on this device only.</small></p>
+</section>
+</main>
+
+<style>
+.tabs{position:fixed;inset:auto 0 0;z-index:9;background:var(--paper);border-top:2px solid var(--ink);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs div{display:grid;grid-template-columns:1fr 1fr;max-width:480px;margin:auto}
+.tabs a{height:56px;display:grid;place-items:center;font-size:16px;color:var(--soft)}
+.tabs [aria-current]{color:var(--ink);font-weight:600}
+.tabs span{padding:4px 2px;border-bottom:3px solid transparent}.tabs [aria-current] span{border-color:var(--red)}
+@media (min-width:1000px){body{padding-bottom:0}.tabs{display:none}#v-day[hidden],#v-all[hidden]{display:block}}
+@media print{.tabs{display:none}:root{color-scheme:light}}
+</style>
+<nav class="tabs" aria-label="Views"><div>
+  <a href="#today" id="tab-day"><span>Today</span></a>
+  <a href="#all" id="tab-all"><span>All days</span></a>
+</div></nav>
+
+<script>
+{
+/* ---------- SETTINGS: change these if your life changes ---------- */
+const START='2026-12-28', END='2027-02-01', ZONE='Europe/Amsterdam';
+const OFFICE_DAYS=[2,4];            // 1 = Monday ... 5 = Friday. You can also switch one day on the page.
+const TIMES={
+  bed:'23:00', bedBeforeOffice:'21:30', windDown:45,   // windDown: minutes before bed
+  up:'8:00', upOffice:'6:30', leave:'7:30', back:'17:30',
+  sportAfterWork:'16:15', sportAfterOffice:'18:15', evening:'19:00'
+};
+const GOALS=[['sleep','In bed on time, for 9 hours'],['teeth','Brush and floss'],['skin','Skincare'],['supp','Supplements']];
+
+/* ---------- THE PLAN ---------- */
+const run=(km,how)=>({id:'run',t:`Run ${km} km`,s:`run ${km} km`,km,how:how||'Slow pace. You can still talk.'});
+const gym=(min,how)=>({id:'gym',t:'Gym',s:'gym',min,how:how||'Whole body. Light weights, good form.'});
+const maths=min=>({id:'maths',t:'Maths',s:'maths',min,how:min>40?'Learn one topic, then do exercises.':'Exercises only. Go on from last time.'});
+const code=min=>({id:'code',t:'Software engineering',s:'software',min,how:min>40?'Read for 20 minutes, then write code.':'Read a few pages. Write down one idea.'});
+const blog=()=>({id:'blog',t:'Running blog',s:'blog',min:10,how:'Read one short post.'});
+const dutch=(min,how)=>({id:'dutch',t:'Dutch',s:'Dutch',min,how});
+const more='Whole body. Add a little weight if it is easy.', dark='Slow pace. It gets dark, so wear a light.';
+
+const FREE={   // days without work
+  '2026-12-28':[maths(60),run(5),code(60),blog()],
+  '2026-12-29':[maths(60),gym(45),code(60),blog()],
+  '2026-12-30':[maths(60),code(60),blog()],
+  '2026-12-31':[maths(45),run(5),code(45)],
+  '2027-01-01':[{id:'walk',t:'Short walk',s:'short walk',min:20,how:'Fresh air. Nothing more.'},blog()],
+  '2027-01-02':[maths(45),gym(45),code(60),blog()],
+  '2027-01-03':[maths(60),run(6),code(45)],
+  '2027-01-06':[maths(60),run(6),code(60),blog()],
+  '2027-01-09':[maths(60),code(60),blog()],
+  '2027-01-10':[run(7),maths(45),blog()],
+  '2027-01-16':[maths(60),code(60),blog()],
+  '2027-01-17':[run(8),code(45),blog()],
+  '2027-01-23':[maths(60),code(60),blog()],
+  '2027-01-24':[run(9,'Slow and steady. A short walk is fine.'),maths(45),blog()],
+  '2027-01-30':[maths(60),code(60),blog()],
+  '2027-01-31':[run(10,'Slow and steady. This is your big one.'),code(45),blog()]
+};
+const KIND={'2026-12-31':"New Year's Eve",'2027-01-01':'Party day','2027-01-06':'Day off'};
+/* Work days: home days take the "home" lists in order, office days take the "office" lists in order.
+   So the plan stays light on office days, also when you switch a day. dutch: [minutes at home, minutes on office days]. */
+const WEEKS=[
+ {t:'28 Dec to 3 Jan',n:'Free week. More study and sport.'},
+ {t:'4 to 10 Jan',n:'Back to work. Dutch starts on Friday.',home:[[maths(30),blog()],[gym(45),code(30)]],office:[[code(25)],[blog()]],dutch:[10,10],how:'Learn ten words. Say them out loud.'},
+ {t:'11 to 17 Jan',n:'A normal week. Find your rhythm.',home:[[gym(45),maths(30)],[run(6,dark),maths(30)],[gym(45),code(30)]],office:[[code(25)],[blog()]],dutch:[15,10],how:'Ten words and one short dialogue.'},
+ {t:'18 to 24 Jan',n:'A little more. Long run of 9 km.',home:[[gym(45,more),maths(40)],[run(7,dark),maths(40)],[gym(45,more),code(30)]],office:[[code(25)],[blog()]],dutch:[20,15],how:'Ten words, then listen to slow Dutch.'},
+ {t:'25 to 31 Jan',n:'Your strongest week. 10 km on Sunday.',home:[[gym(45,more),maths(40)],[run(7,dark),maths(40)],[gym(45,more),code(30)]],office:[[code(25)],[blog()]],dutch:[25,15],how:'Ten words, then write five sentences.'},
+ {t:'1 Feb',n:'Last day. Look back.',home:[[maths(30),{id:'review',t:'Look back',s:'look back',min:15,how:'What worked? Choose what to keep.'}]],office:[[{id:'review',t:'Look back',s:'look back',min:15,how:'What worked? Choose what to keep.'}]],dutch:[20,15],how:'Repeat the words you forget.'}
+];
+const DUTCH_START='2027-01-08', EXTRA_HOME=[code(30)];
+
+/* ---------- DATES: always plain days in Dutch time ---------- */
+const DAY=864e5, ms=d=>Date.parse(d+'T00:00:00Z'), iso=n=>new Date(n).toISOString().slice(0,10);
+const add=(d,n)=>iso(ms(d)+n*DAY), diff=(a,b)=>Math.round((ms(b)-ms(a))/DAY), TOTAL=diff(START,END)+1;
+const inPlan=d=>d>=START&&d<=END;
+const zone=new Intl.DateTimeFormat('en-GB',{timeZone:ZONE,year:'numeric',month:'2-digit',day:'2-digit'});
+const realToday=()=>{const p={};zone.formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return `${p.year}-${p.month}-${p.day}`};
+const wd=d=>new Date(ms(d)).getUTCDay()||7;
+const name=(d,o)=>new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',...o}).format(ms(d)).replace(',','').replace('Sept','Sep');
+const mins=t=>{const [h,m]=t.split(':');return h*60+ +m}, clock=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
+const days=Array.from({length:TOTAL},(_,i)=>add(START,i));
+const monday=d=>add(d,1-wd(d));
+
+/* ---------- SAVED TICKS ---------- */
+const KEY='routine-2027';
+let state={ticks:{},place:{}}, canSave=true;
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.ticks)state={ticks:s.ticks,place:s.place||{}}}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){canSave=false}};
+const has=(d,id)=>!!state.ticks[d]?.[id];
+const flip=(d,id)=>{const t=state.ticks[d]||(state.ticks[d]={});t[id]?delete t[id]:t[id]=1;save()};
+
+/* ---------- BUILD ONE DAY ---------- */
+const isWork=d=>inPlan(d)&&!FREE[d];
+const isOffice=d=>isWork(d)&&(state.place[d]?state.place[d]==='office':OFFICE_DAYS.includes(wd(d)));
+function tasks(d){
+  const w=WEEKS[Math.floor(diff(START,d)/7)];
+  let list;
+  if(FREE[d])list=[...FREE[d]];
+  else{
+    const o=isOffice(d);let n=0;
+    for(let x=monday(d);x<d;x=add(x,1))if(isWork(x)&&isOffice(x)===o)n++;
+    list=[...(o?w.office[Math.min(n,w.office.length-1)]:w.home[n]||EXTRA_HOME)];
+  }
+  if(d>=DUTCH_START){const x=dutch(w.dutch[isOffice(d)?1:0],w.how),i=list.findIndex(t=>t.id==='blog');i<0?list.push(x):list.splice(i,0,x)}
+  return list;
+}
+const bedtime=d=>mins(isOffice(add(d,1))?TIMES.bedBeforeOffice:TIMES.bed);
+function schedule(d){
+  const out=[], fix=(time,t,how)=>out.push({m:typeof time==='string'?mins(time):time,t,how,fix:1}), o=isOffice(d), party=d==='2026-12-31'||d==='2027-01-01';
+  if(d==='2027-01-01')fix('10:00','Get up','Slow start. Sleep in.');
+  else fix(o?TIMES.upOffice:TIMES.up,'Get up','Breakfast and supplements.');
+  if(o){fix(TIMES.leave,'Go to the office','Work from 8:00 to 17:00.');fix(TIMES.back,'Back home','Eat and rest first.')}
+  else if(isWork(d))fix('9:00','Work at home','Until 16:00.');
+  let eve=mins(TIMES.evening);
+  const free={maths:'10:00',run:'12:00',gym:'12:00',walk:'14:00',code:'15:00',dutch:'16:30',blog:'20:30'};
+  for(const t of tasks(d)){
+    let m;
+    if(!isWork(d))m=mins(free[t.id]);
+    else if(t.id==='run'||t.id==='gym')m=mins(o?TIMES.sportAfterOffice:TIMES.sportAfterWork);
+    else{m=eve;eve+=t.min+10}
+    out.push({...t,m});
+  }
+  const b=bedtime(d);
+  fix(b-TIMES.windDown,'Get ready for bed','Brush, floss and skincare.');
+  fix(b,'In bed',party?'Out late? Skip it tonight and sleep in.':b<mins(TIMES.bed)?'Office tomorrow, so a bit earlier.':'Nine hours of sleep.');
+  return out.sort((a,b)=>a.m-b.m);
+}
+const kind=d=>KIND[d]||(isWork(d)?'Work day':'Free day');
+const sport=d=>tasks(d).some(t=>t.id==='run'||t.id==='gym');
+
+/* ---------- DRAW ---------- */
+const $=i=>document.getElementById(i), all=(q,f)=>document.querySelectorAll(q).forEach(f);
+const tick='<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 6L21 5"/></svg>';
+const arrow=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
+const plural=(n,w)=>`${w}${n===1?'':'s'}`;
+let today=realToday(), shown;
+
+function drawCount(){
+  const n=diff(START,today)+1, left=TOTAL-n;
+  const [big,word,right]=today<START?[1-n,plural(1-n,'day')+' to go',`Starts ${name(START,{day:'numeric',month:'short'})}`]
+    :today>END?[TOTAL,'days. Well done!','Finished']
+    :left===0?['Last','day',`Day ${n} of ${TOTAL}`]
+    :[left,plural(left,'day')+' left',`Day ${n} of ${TOTAL}`];
+  $('count').innerHTML=`<b>${big}</b><span>${word}</span><span class="r">${right}</span>`;
+  $('fill').style.width=Math.max(0,Math.min(1,n/TOTAL))*100+'%';
+}
+function drawDay(){
+  const d=shown, prev=add(d,-1), next=add(d,1), mon=monday(d);
+  const link=(x,p,l)=>inPlan(x)?`<a href="#d-${x}" aria-label="${l}: ${name(x,{weekday:'long'})}">${arrow(p)}</a>`:`<a aria-disabled="true">${arrow(p)}</a>`;
+  const row=x=>x.fix?`<li class="fix"><span>${x.t}<small>${x.how}</small></span><span>${clock(x.m)}</span></li>`
+    :`<li><button data-d="${d}" data-k="${x.id}"><span class="box">${tick}</span><span><span class="t">${x.t}</span><small>${x.min?x.min+' min. ':''}${x.how}</small></span><span>${clock(x.m)}</span></button></li>`;
+  const s=schedule(d), part=(t,a,b)=>{const r=s.filter(x=>x.m>=a&&x.m<b);return r.length?`<h2>${t}</h2><ul class="list">${r.map(row).join('')}</ul>`:''};
+  const o=isOffice(d), wk=[0,1,2,3,4,5,6].map(i=>add(mon,i));
+  $('day').innerHTML=`<div class="daynav"><h1 tabindex="-1" id="title">${name(d,{weekday:'short',day:'numeric',month:'short'})}</h1>${link(prev,'M15 5l-7 7 7 7','Day before')}${link(next,'M9 5l7 7-7 7','Day after')}</div>
+  <p class="kind"><span>${d===today?'Today. ':''}${kind(d)}${sport(d)?'':', no sport'}</span><span id="n"></span></p>
+  ${isWork(d)?`<div class="place" role="group" aria-label="Where do you work?"><button id="p-home" data-place="home" aria-pressed="${!o}">At home</button><button id="p-office" data-place="office" aria-pressed="${o}">Office</button></div>`:''}
+  ${part('Morning',0,720)}${part('Afternoon',720,1080)}${part('Evening',1080,1441)}
+  <h2>Every day, this week</h2>
+  <div class="week">${wk.map((x,i)=>`<b class="${x===d?'on':''}">${'MTWTFSS'[i]}</b>`).join('')}${GOALS.map(([id,t])=>`<span class="lab">${t}</span>`+wk.map(x=>inPlan(x)?`<button class="cell${x===d?' on':''}" data-d="${x}" data-k="${id}" aria-label="${t}, ${name(x,{weekday:'long'})}">${tick}</button>`:'<span class="cell none"></span>').join('')).join('')}</div>
+  <p class="tip"><small>Tired or busy? Do ten minutes of one thing. It still counts.</small></p>`;
+}
+function drawAll(){
+  const open=new Set([...document.querySelectorAll('#weeks details[open]')].map(e=>+e.dataset.w)), first=!$('weeks').children.length, cur=Math.floor(diff(START,clamp(today))/7);
+  $('weeks').innerHTML=WEEKS.map((w,i)=>`<details data-w="${i}" ${(first?i===cur:open.has(i))?'open':''}><summary><span><b>${w.t}</b><small>${w.n}</small></span></summary><ul class="days">${days.slice(i*7,i*7+7).map(d=>{
+    const l=tasks(d).map(t=>t.s).join(', ');
+    return `<li><a href="#d-${d}" data-day="${d}" class="${d===today?'now':''}"><span class="d">${name(d,{weekday:'short'})} ${+d.slice(8)}</span><span>${l[0].toUpperCase()+l.slice(1)}${isOffice(d)?'<br><small>Office</small>':''}</span><span class="n"><span></span>${tick}</span></a></li>`}).join('')}</ul></details>`).join('');
+}
+function mark(){   // ticks, counts and totals
+  all('[data-k]',b=>b.setAttribute('aria-pressed',has(b.dataset.d,b.dataset.k)));
+  const ids=[...tasks(shown).map(t=>t.id),...GOALS.map(g=>g[0])];
+  $('n').textContent=`${ids.filter(i=>has(shown,i)).length} of ${ids.length} done`;
+  all('[data-day]',a=>{const d=a.dataset.day,l=tasks(d),n=l.filter(t=>has(d,t.id)).length;a.classList.toggle('full',n===l.length);a.querySelector('.n span').textContent=n?`${n}/${l.length}`:'';a.querySelector('.n').setAttribute('aria-label',`${n} of ${l.length} done`)});
+  const sum={run:[0,0],gym:[0,0],maths:[0,0],code:[0,0],dutch:[0,0]};
+  for(const d of days)for(const t of tasks(d))if(sum[t.id]){const v=t.id==='run'?t.km:t.id==='gym'?1:t.min/60;sum[t.id][1]+=v;if(has(d,t.id))sum[t.id][0]+=v}
+  const r=n=>Math.round(n*10)/10;
+  $('tot').innerHTML=[['run','Running','km'],['gym','Gym','times'],['maths','Maths','hours'],['code','Software engineering','hours'],['dutch','Dutch','hours']].map(([k,t,u])=>`<li><p><b>${t}</b><span>${r(sum[k][0])} of ${r(sum[k][1])} ${u}</span></p><div class="bar" aria-hidden="true"><i style="width:${sum[k][0]/sum[k][1]*100}%"></i></div></li>`).join('');
+  if(!canSave){$('saved').textContent='This browser cannot save your ticks. They go away when you close the page.';$('saved').parentNode.className='warn'}
+}
+const clamp=d=>d<START?START:d>END?END:d;
+const draw=()=>{drawCount();drawDay();drawAll();mark()};
+
+/* ---------- MOVE AROUND ---------- */
+function route(focus){
+  const h=location.hash.slice(1), isAll=h==='all', d=h.startsWith('d-')&&inPlan(h.slice(2))?h.slice(2):null;
+  if(!isAll||!shown)shown=d||clamp(today);
+  $('v-day').hidden=isAll;$('v-all').hidden=!isAll;
+  $('tab-day').toggleAttribute('aria-current',!isAll&&shown===clamp(today));$('tab-all').toggleAttribute('aria-current',isAll);
+  all('.tabs [aria-current]',a=>a.setAttribute('aria-current','page'));
+  draw();
+  if(focus){scrollTo(0,0);$(isAll?'all-title':'title').focus({preventScroll:true})}
+}
+addEventListener('hashchange',()=>route(true));
+document.addEventListener('click',e=>{
+  const k=e.target.closest('[data-k]'), p=e.target.closest('[data-place]');
+  if(k){flip(k.dataset.d,k.dataset.k);mark()}
+  else if(p){state.place[shown]=p.dataset.place;save();draw();$(p.id).focus({preventScroll:true})}
+});
+/* New day in the Netherlands: the countdown and the page move on by themselves, also when the page stays open. */
+function newDay(){
+  const t=realToday();if(t===today)return;
+  const wasToday=shown===clamp(today);today=t;
+  if(wasToday&&!location.hash.startsWith('#d-'))shown=clamp(t);
+  if(wasToday&&location.hash.startsWith('#d-'))location.hash='today';else route(false);
+}
+setInterval(newDay,20000);
+for(const x of['visibilitychange','focus','pageshow'])(x==='visibilitychange'?document:window).addEventListener(x,newDay);
+addEventListener('storage',e=>{if(e.key===KEY){load();draw()}});
+load();save();route(false);
+}
+</script>
+</body>
+</html>
