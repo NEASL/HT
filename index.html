@@ -3,19 +3,33 @@
 <head>
 <meta charset="utf-8">
 <title>My daily routine</title>
-<meta name="claude:search" content="A daily routine planner and habit tracker for 28 December 2026 to 1 February 2027. It shows today's checklist with times, an automatic countdown of the days left, a week table for daily goals, and a list of all days with totals. It looks like squared school paper with blue ink and red ticks. Tasks and habits can be ticked, and ticks are kept in the browser.">
+<meta name="claude:search" content="A daily routine planner and habit tracker for 28 December 2026 to 1 February 2027, with four small bonus days before it. It shows today's checklist with times, an automatic countdown of the days left, a week table for daily goals, and a list of all days with totals. It looks like squared school paper with red ticks, in a dark and a light theme. Tasks and habits can be ticked, and ticks are kept in the browser.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#fdfdfb" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1530" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0f1530">
+<script>
+/* Two themes: dark (default) and light. The button saves your choice. */
+{
+const DEFAULT_THEME='dark', KEY='routine-theme', root=document.documentElement;
+let mode=DEFAULT_THEME;
+try{mode=localStorage.getItem(KEY)||mode}catch(e){}
+window.setTheme=(m,keep)=>{
+  root.dataset.mode=mode=m==='light'?'light':'dark';
+  document.querySelector('meta[name=theme-color]').content=mode==='light'?'#fdfdfb':'#0f1530';
+  if(keep)try{localStorage.setItem(KEY,mode)}catch(e){}
+};
+window.flipTheme=()=>setTheme(mode==='dark'?'light':'dark',true);
+setTheme(mode);
+}
+</script>
 <meta name="apple-mobile-web-app-title" content="Routine">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap">
 <style>
 /* Everything sits on squares. --s is the size of one square. The phone page is 16 squares wide. */
-:root{color-scheme:light dark;--s:calc(min(100vw,480px)/16);
+:root{color-scheme:dark;--s:calc(min(100vw,480px)/16);
   --paper:light-dark(#fdfdfb,#0f1530);--grid:light-dark(#dfe8f4,#1b254d);--ink:light-dark(#1d2f7a,#dde5ff);--soft:light-dark(#56628f,#a3afd9);--red:light-dark(#c9302a,#ff7d72);--hatch:light-dark(#e0645d,#e0685f)}
 @supports (width:round(down,1px,1px)){:root{--s:round(down,calc(min(100vw,480px)/16),1px)}}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;color:var(--ink);background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:var(--s) var(--s);background-position:calc(50% - var(--s)*8) env(safe-area-inset-top,0px);
   font:400 16px/var(--s) "Instrument Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;padding:env(safe-area-inset-top,0px) 0 calc(80px + env(safe-area-inset-bottom,0px))}
@@ -103,21 +117,25 @@ summary b{display:block;font-size:17px;font-weight:600;color:var(--red)}
 
 <style>
 .tabs{position:fixed;inset:auto 0 0;z-index:9;background:var(--paper);border-top:2px solid var(--ink);padding-bottom:env(safe-area-inset-bottom,0px)}
-.tabs div{display:grid;grid-template-columns:1fr 1fr;max-width:480px;margin:auto}
-.tabs a{height:56px;display:grid;place-items:center;font-size:16px;color:var(--soft)}
+.tabs div{display:grid;grid-template-columns:1fr 1fr calc(var(--s)*3);max-width:480px;margin:auto}
+.tabs a,.tabs button{height:56px;display:grid;place-items:center;font-size:16px;color:var(--soft)}
 .tabs [aria-current]{color:var(--ink);font-weight:600}
 .tabs span{padding:4px 2px;border-bottom:3px solid transparent}.tabs [aria-current] span{border-color:var(--red)}
-@media (min-width:1000px){body{padding-bottom:0}.tabs{display:none}#v-day[hidden],#v-all[hidden]{display:block}}
-@media print{.tabs{display:none}:root{color-scheme:light}}
+.tabs svg{width:24px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+:root:not([data-mode=light]) .moon,:root[data-mode=light] .sun{display:none}
+@media (min-width:1000px){body{padding-bottom:0}.tabs{inset:16px 16px auto auto;border:0;background:none}.tabs a{display:none}.tabs div{display:block}.tabs button{width:56px}#v-day[hidden],#v-all[hidden]{display:block}}
+@media print{.tabs{display:none}:root:root{color-scheme:light}}
 </style>
 <nav class="tabs" aria-label="Views"><div>
   <a href="#today" id="tab-day"><span>Today</span></a>
   <a href="#all" id="tab-all"><span>All days</span></a>
+  <button id="theme" aria-label="Switch between dark and light"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg></button>
 </div></nav>
 
 <script>
 {
 /* ---------- SETTINGS: change these if your life changes ---------- */
+const FIRST='2026-12-24';            // the bonus days (warm-up) start here
 const START='2026-12-28', END='2027-02-01', ZONE='Europe/Amsterdam';
 const OFFICE_DAYS=[2,4];            // 1 = Monday ... 5 = Friday. You can also switch one day on the page.
 const TIMES={
@@ -136,7 +154,14 @@ const blog=()=>({id:'blog',t:'Running blog',s:'blog',min:10,how:'Read one short 
 const dutch=(min,how)=>({id:'dutch',t:'Dutch',s:'Dutch',min,how});
 const more='Whole body. Add a little weight if it is easy.', dark='Slow pace. It gets dark, so wear a light.';
 
+const step=(t,how)=>({...t,min:15,how});
 const FREE={   // days without work
+  // bonus days: very small steps, they do not count in the 36 days
+  '2026-12-24':[step(maths(15),'Do two easy exercises. That is all.'),blog()],
+  '2026-12-25':[{id:'walk',t:'Short walk',s:'short walk',min:20,how:'Fresh air. Nothing more.'}],
+  '2026-12-26':[step(code(15),'Read a few pages. No notes needed.'),blog()],
+  '2026-12-27':[run(4,'Very easy. Walk when you want.'),{id:'prep',t:'Get ready for Monday',s:'get ready for Monday',min:10,how:'Put out your books and running shoes.'}],
+  // the real plan
   '2026-12-28':[maths(60),run(5),code(60),blog()],
   '2026-12-29':[maths(60),gym(45),code(60),blog()],
   '2026-12-30':[maths(60),code(60),blog()],
@@ -158,6 +183,7 @@ const KIND={'2026-12-31':"New Year's Eve",'2027-01-01':'Party day','2027-01-06':
 /* Work days: home days take the "home" lists in order, office days take the "office" lists in order.
    So the plan stays light on office days, also when you switch a day. dutch: [minutes at home, minutes on office days]. */
 const WEEKS=[
+ {t:'24 to 27 Dec',n:'Bonus days. Very small steps.'},
  {t:'28 Dec to 3 Jan',n:'Free week. More study and sport.'},
  {t:'4 to 10 Jan',n:'Back to work. Dutch starts on Friday.',home:[[maths(30),blog()],[gym(45),code(30)]],office:[[code(25)],[blog()]],dutch:[10,10],how:'Learn ten words. Say them out loud.'},
  {t:'11 to 17 Jan',n:'A normal week. Find your rhythm.',home:[[gym(45),maths(30)],[run(6,dark),maths(30)],[gym(45),code(30)]],office:[[code(25)],[blog()]],dutch:[15,10],how:'Ten words and one short dialogue.'},
@@ -170,13 +196,13 @@ const DUTCH_START='2027-01-08', EXTRA_HOME=[code(30)];
 /* ---------- DATES: always plain days in Dutch time ---------- */
 const DAY=864e5, ms=d=>Date.parse(d+'T00:00:00Z'), iso=n=>new Date(n).toISOString().slice(0,10);
 const add=(d,n)=>iso(ms(d)+n*DAY), diff=(a,b)=>Math.round((ms(b)-ms(a))/DAY), TOTAL=diff(START,END)+1;
-const inPlan=d=>d>=START&&d<=END;
+const inPlan=d=>d>=FIRST&&d<=END, isBonus=d=>d>=FIRST&&d<START, weekOf=d=>d<START?0:1+Math.floor(diff(START,d)/7);
 const zone=new Intl.DateTimeFormat('en-GB',{timeZone:ZONE,year:'numeric',month:'2-digit',day:'2-digit'});
 const realToday=()=>{const p={};zone.formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return `${p.year}-${p.month}-${p.day}`};
 const wd=d=>new Date(ms(d)).getUTCDay()||7;
 const name=(d,o)=>new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',...o}).format(ms(d)).replace(',','').replace('Sept','Sep');
 const mins=t=>{const [h,m]=t.split(':');return h*60+ +m}, clock=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
-const days=Array.from({length:TOTAL},(_,i)=>add(START,i));
+const days=Array.from({length:diff(FIRST,END)+1},(_,i)=>add(FIRST,i));
 const monday=d=>add(d,1-wd(d));
 
 /* ---------- SAVED TICKS ---------- */
@@ -191,7 +217,7 @@ const flip=(d,id)=>{const t=state.ticks[d]||(state.ticks[d]={});t[id]?delete t[i
 const isWork=d=>inPlan(d)&&!FREE[d];
 const isOffice=d=>isWork(d)&&(state.place[d]?state.place[d]==='office':OFFICE_DAYS.includes(wd(d)));
 function tasks(d){
-  const w=WEEKS[Math.floor(diff(START,d)/7)];
+  const w=WEEKS[weekOf(d)];
   let list;
   if(FREE[d])list=[...FREE[d]];
   else{
@@ -210,7 +236,7 @@ function schedule(d){
   if(o){fix(TIMES.leave,'Go to the office','Work from 8:00 to 17:00.');fix(TIMES.back,'Back home','Eat and rest first.')}
   else if(isWork(d))fix('9:00','Work at home','Until 16:00.');
   let eve=mins(TIMES.evening);
-  const free={maths:'10:00',run:'12:00',gym:'12:00',walk:'14:00',code:'15:00',dutch:'16:30',blog:'20:30'};
+  const free={maths:'10:00',run:'12:00',gym:'12:00',walk:'14:00',code:'15:00',dutch:'16:30',blog:'20:30',...(isBonus(d)&&{maths:'17:00',code:'17:00',prep:'19:00'})};
   for(const t of tasks(d)){
     let m;
     if(!isWork(d))m=mins(free[t.id]);
@@ -223,7 +249,7 @@ function schedule(d){
   fix(b,'In bed',party?'Out late? Skip it tonight and sleep in.':b<mins(TIMES.bed)?'Office tomorrow, so a bit earlier.':'Nine hours of sleep.');
   return out.sort((a,b)=>a.m-b.m);
 }
-const kind=d=>KIND[d]||(isWork(d)?'Work day':'Free day');
+const kind=d=>KIND[d]||(isBonus(d)?'Bonus day':isWork(d)?'Work day':'Free day');
 const sport=d=>tasks(d).some(t=>t.id==='run'||t.id==='gym');
 
 /* ---------- DRAW ---------- */
@@ -235,7 +261,8 @@ let today=realToday(), shown;
 
 function drawCount(){
   const n=diff(START,today)+1, left=TOTAL-n;
-  const [big,word,right]=today<START?[1-n,plural(1-n,'day')+' to go',`Starts ${name(START,{day:'numeric',month:'short'})}`]
+  const [big,word,right]=today<FIRST?[diff(today,FIRST),plural(diff(today,FIRST),'day')+' to go',`Starts ${name(FIRST,{day:'numeric',month:'short'})}`]
+    :today<START?[1-n,plural(1-n,'day')+' to the start',`Bonus ${diff(FIRST,today)+1} of ${diff(FIRST,START)}`]
     :today>END?[TOTAL,'days. Well done!','Finished']
     :left===0?['Last','day',`Day ${n} of ${TOTAL}`]
     :[left,plural(left,'day')+' left',`Day ${n} of ${TOTAL}`];
@@ -250,16 +277,16 @@ function drawDay(){
   const s=schedule(d), part=(t,a,b)=>{const r=s.filter(x=>x.m>=a&&x.m<b);return r.length?`<h2>${t}</h2><ul class="list">${r.map(row).join('')}</ul>`:''};
   const o=isOffice(d), wk=[0,1,2,3,4,5,6].map(i=>add(mon,i));
   $('day').innerHTML=`<div class="daynav"><h1 tabindex="-1" id="title">${name(d,{weekday:'short',day:'numeric',month:'short'})}</h1>${link(prev,'M15 5l-7 7 7 7','Day before')}${link(next,'M9 5l7 7-7 7','Day after')}</div>
-  <p class="kind"><span>${d===today?'Today. ':''}${kind(d)}${sport(d)?'':', no sport'}</span><span id="n"></span></p>
+  <p class="kind"><span>${d===today?'Today. ':''}${kind(d)}${sport(d)||isBonus(d)?'':', no sport'}</span><span id="n"></span></p>
   ${isWork(d)?`<div class="place" role="group" aria-label="Where do you work?"><button id="p-home" data-place="home" aria-pressed="${!o}">At home</button><button id="p-office" data-place="office" aria-pressed="${o}">Office</button></div>`:''}
   ${part('Morning',0,720)}${part('Afternoon',720,1080)}${part('Evening',1080,1441)}
   <h2>Every day, this week</h2>
   <div class="week">${wk.map((x,i)=>`<b class="${x===d?'on':''}">${'MTWTFSS'[i]}</b>`).join('')}${GOALS.map(([id,t])=>`<span class="lab">${t}</span>`+wk.map(x=>inPlan(x)?`<button class="cell${x===d?' on':''}" data-d="${x}" data-k="${id}" aria-label="${t}, ${name(x,{weekday:'long'})}">${tick}</button>`:'<span class="cell none"></span>').join('')).join('')}</div>
-  <p class="tip"><small>Tired or busy? Do ten minutes of one thing. It still counts.</small></p>`;
+  <p class="tip"><small>${isBonus(d)?'This is a bonus day. One small thing is enough.':'Tired or busy? Do ten minutes of one thing. It still counts.'}</small></p>`;
 }
 function drawAll(){
-  const open=new Set([...document.querySelectorAll('#weeks details[open]')].map(e=>+e.dataset.w)), first=!$('weeks').children.length, cur=Math.floor(diff(START,clamp(today))/7);
-  $('weeks').innerHTML=WEEKS.map((w,i)=>`<details data-w="${i}" ${(first?i===cur:open.has(i))?'open':''}><summary><span><b>${w.t}</b><small>${w.n}</small></span></summary><ul class="days">${days.slice(i*7,i*7+7).map(d=>{
+  const open=new Set([...document.querySelectorAll('#weeks details[open]')].map(e=>+e.dataset.w)), first=!$('weeks').children.length, cur=weekOf(clamp(today));
+  $('weeks').innerHTML=WEEKS.map((w,i)=>`<details data-w="${i}" ${(first?i===cur:open.has(i))?'open':''}><summary><span><b>${w.t}</b><small>${w.n}</small></span></summary><ul class="days">${days.filter(d=>weekOf(d)===i).map(d=>{
     const l=tasks(d).map(t=>t.s).join(', ');
     return `<li><a href="#d-${d}" data-day="${d}" class="${d===today?'now':''}"><span class="d">${name(d,{weekday:'short'})} ${+d.slice(8)}</span><span>${l[0].toUpperCase()+l.slice(1)}${isOffice(d)?'<br><small>Office</small>':''}</span><span class="n"><span></span>${tick}</span></a></li>`}).join('')}</ul></details>`).join('');
 }
@@ -268,13 +295,14 @@ function mark(){   // ticks, counts and totals
   const ids=[...tasks(shown).map(t=>t.id),...GOALS.map(g=>g[0])];
   $('n').textContent=`${ids.filter(i=>has(shown,i)).length} of ${ids.length} done`;
   all('[data-day]',a=>{const d=a.dataset.day,l=tasks(d),n=l.filter(t=>has(d,t.id)).length;a.classList.toggle('full',n===l.length);a.querySelector('.n span').textContent=n?`${n}/${l.length}`:'';a.querySelector('.n').setAttribute('aria-label',`${n} of ${l.length} done`)});
+  // bonus days add to what you did, not to the target
   const sum={run:[0,0],gym:[0,0],maths:[0,0],code:[0,0],dutch:[0,0]};
-  for(const d of days)for(const t of tasks(d))if(sum[t.id]){const v=t.id==='run'?t.km:t.id==='gym'?1:t.min/60;sum[t.id][1]+=v;if(has(d,t.id))sum[t.id][0]+=v}
+  for(const d of days)for(const t of tasks(d))if(sum[t.id]){const v=t.id==='run'?t.km:t.id==='gym'?1:t.min/60;if(!isBonus(d))sum[t.id][1]+=v;if(has(d,t.id))sum[t.id][0]+=v}
   const r=n=>Math.round(n*10)/10;
-  $('tot').innerHTML=[['run','Running','km'],['gym','Gym','times'],['maths','Maths','hours'],['code','Software engineering','hours'],['dutch','Dutch','hours']].map(([k,t,u])=>`<li><p><b>${t}</b><span>${r(sum[k][0])} of ${r(sum[k][1])} ${u}</span></p><div class="bar" aria-hidden="true"><i style="width:${sum[k][0]/sum[k][1]*100}%"></i></div></li>`).join('');
+  $('tot').innerHTML=[['run','Running','km'],['gym','Gym','times'],['maths','Maths','hours'],['code','Software engineering','hours'],['dutch','Dutch','hours']].map(([k,t,u])=>`<li><p><b>${t}</b><span>${r(sum[k][0])} of ${r(sum[k][1])} ${u}</span></p><div class="bar" aria-hidden="true"><i style="width:${Math.min(100,sum[k][0]/sum[k][1]*100)}%"></i></div></li>`).join('');
   if(!canSave){$('saved').textContent='This browser cannot save your ticks. They go away when you close the page.';$('saved').parentNode.className='warn'}
 }
-const clamp=d=>d<START?START:d>END?END:d;
+const clamp=d=>d<FIRST?FIRST:d>END?END:d;
 const draw=()=>{drawCount();drawDay();drawAll();mark()};
 
 /* ---------- MOVE AROUND ---------- */
@@ -288,6 +316,7 @@ function route(focus){
   if(focus){scrollTo(0,0);$(isAll?'all-title':'title').focus({preventScroll:true})}
 }
 addEventListener('hashchange',()=>route(true));
+$('theme').addEventListener('click',flipTheme);
 document.addEventListener('click',e=>{
   const k=e.target.closest('[data-k]'), p=e.target.closest('[data-place]');
   if(k){flip(k.dataset.d,k.dataset.k);mark()}
